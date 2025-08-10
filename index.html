@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Aplikasi TO-DO-LIST</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Gochi+Hand&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body class="text-grey-500">
+    <div class="container mx-auto max-w-8xl p-4 sm:p-6 lg:p8">
+      <header class="text-center mb-8">
+        <h1 class="font-gochi text-6xl text-gray-800">To-Do-list</h1>
+        <svg
+          class="mx-auto -mt-2"
+          width="200"
+          height="20"
+          viewBox="0 0 200 20"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="M 10 10 C 30 20, 50 0, 70 10 S 110 20, 130 10 S 170 0, 190 10"
+            stroke="#AEE2E2"
+            stroke-width="4"
+            fill="none"
+            stroke-linecap="round"
+          />
+        </svg>
+      </header>
+
+      <main class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div class="space-y-8">
+          <!-- profile -->
+          <div
+            class="bg-[#FEF3C7] px-6 pb-6 rounded-2xl shadow-md text-center paper-style"
+          >
+            <h3 class="font-gochi text-2xl text-gray-800 tracking-wider">
+              Galang Ryandana
+            </h3>
+            <p class="text-gray-600">Software Engineer</p>
+          </div>
+
+          <!-- date & time -->
+          <div
+            class="bg-[#E0F7FA] px-4 pb-4 rounded-2xl shadow-md text-center paper-style"
+          >
+            <p
+              id="full-date-display"
+              class="font-gochi text-2xl text-gray-700 tracking-wider"
+            ></p>
+            <p id="current-time" class="text-gray-600 mt-1"></p>
+          </div>
+
+          <!-- add task form -->
+          <div class="bg-[#D1E7DD] px-6 pb-6 rounded-2xl shadow-md paper-style">
+            <h2
+              class="font-gochi text-3xl text-center mb-4 text-gray-800 tracking-wider"
+            >
+              Tambah Agenda Baru
+            </h2>
+            <form id="new-todo-form" class="space-y-4">
+              <div>
+                <label
+                  for="todo-input"
+                  class="font-bold text-gray-600 mb-1 block"
+                  >Tugas</label
+                >
+                <textarea
+                  id="todo-input"
+                  class="custom-input"
+                  rows="1"
+                  placeholder="Apa yang perlu kamu kerjakan?"
+                ></textarea>
+              </div>
+              <div>
+                <label
+                  for="priority-select"
+                  class="font-bold text-gray-600 mb-1 block"
+                  >Prioritas</label
+                >
+                <select id="priority-select" class="custom-input custom-select">
+                  <option value="low">Low</option>
+                  <option value="medium" selected>Medium</option>
+                  <option value="high">High</option>
+                </select>
+              </div>
+              <div>
+                <label
+                  for="deadline-input"
+                  class="font-bold text-gray-600 mb-1 block"
+                  >Deadline</label
+                >
+                <input type="date" id="deadline-input" class="custom-input" />
+              </div>
+              <button
+                type="submit"
+                class="w-full bg-[#99b0a4] text-white py-3 rounded-lg font-bold hover:bg-[#a7c1a8] transition text-lg"
+              >
+                Submit
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- to-do list -->
+        <div
+          class="md:col-span-2 bg-[#FEE2E2] px-6 pb-6 rounded-2xl shadow-md relative paper-style"
+        >
+          <h2 class="font-gochi text-3xl mb-4 text-gray-800 tracking-widest">
+            Daftar Tugas
+          </h2>
+          <div id="todo-list" class="space-y-3"></div>
+          <div id="delete-all-container" class="text-center mt-6 hidden">
+            <button
+              id="delete-all-btn"
+              class="text-sm text-red-500 hover:text-red-700 hover:underline font-semibold"
+            >
+              Hapus Seluruh To Do List
+            </button>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- modal delete all -->
+    <div
+      id="delete-modal"
+      class="modal fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center p-4 hidden opacity-0"
+    >
+      <div class="bg-white p-6 rounded-2xl shadow-lg max-w-sm w-full">
+        <h3 class="font-gochi text-2xl text-gray-800 tracking-wider mb-2">
+          Konfirmasi
+        </h3>
+        <p class="text-gray-600 mb-6">
+          Apakah Anda yakin ingin menghapus semua tugas? Aksi ini tidak dapat
+          dibatalkan.
+        </p>
+        <div class="flex justify-end gap-3">
+          <button
+            id="cancel-delete-btn"
+            class="bg-gray-200 px-4 py-2 rounded-lg hover:bg-gray-300 transition"
+          >
+            Batal
+          </button>
+          <button
+            id="confirm-delete-btn"
+            class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition"
+          >
+            Ya, Hapus
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- modal delete done -->
+    <div
+      id="delete-done-modal"
+      class="modal fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center p-4 hidden opacity-0"
+    >
+      <div class="bg-white p-6 rounded-2xl shadow-lg max-w-sm w-full">
+        <h3 class="font-gochi text-2xl text-gray-800 tracking-wider mb-2">
+          Konfirmasi
+        </h3>
+        <p class="text-gray-600 mb-6">
+          Apakah Anda yakin ingin menghapus semua tugas yang sudah selesai?
+        </p>
+        <div class="flex justify-end gap-3">
+          <button
+            id="cancel-delete-done-btn"
+            class="bg-gray-200 px-4 py-2 rounded-lg hover:bg-gray-300 transition"
+          >
+            Batal
+          </button>
+          <button
+            id="confirm-delete-done-btn"
+            class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition"
+          >
+            Ya, Hapus
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- modal delete item -->
+    <div
+      id="delete-item-modal"
+      class="modal fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center p-4 hidden opacity-0"
+    >
+      <div class="bg-white p-6 rounded-2xl shadow-lg max-w-sm w-full">
+        <h3 class="font-gochi text-2xl text-gray-800 tracking-wider mb-2">
+          Hapus Tugas
+        </h3>
+        <p class="text-gray-600 mb-6">
+          Apakah Anda yakin ingin menghapus tugas ini?
+        </p>
+        <div class="flex justify-end gap-3">
+          <button
+            id="cancel-delete-item-btn"
+            class="bg-gray-200 px-4 py-2 rounded-lg hover:bg-gray-300 transition"
+          >
+            Batal
+          </button>
+          <button
+            id="confirm-delete-item-btn"
+            class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition"
+          >
+            Ya, Hapus
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script src="main.js"></script>
+  </body>
+</html>
